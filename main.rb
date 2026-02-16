@@ -209,17 +209,36 @@ class Tree
   # Measurements
   # ----------------------------
 
-  def height(value)
-    # TODO
+  def height(node)
+    return -1 if node.nil?
+
+    left_height = height(node.left)
+    right_height = height(node.right)
+
+    1 + [left_height, right_height].max
   end
 
-  def depth(value)
-    # TODO
-  end
+def depth(node = @root, value, current_depth = 0)
+  return nil if node.nil?
+  return current_depth if node.data == value
 
-  def balanced?
-    # TODO
+  if value < node.data
+    depth(node.left, value, current_depth + 1)
+  else
+    depth(node.right, value, current_depth + 1)
   end
+end
+
+def balanced?(node = @root)
+  return true if node.nil?
+
+  left_height = height(node.left)
+  right_height = height(node.right)
+
+  return false if (left_height - right_height).abs > 1
+
+  balanced?(node.left) && balanced?(node.right)
+end
 
   def rebalance
     # TODO
