@@ -17,25 +17,135 @@ class Tree
     @root = build_tree(array.uniq.sort)
   end
 
+  private
+
+  def build_tree(array, start_idx = 0, end_idx = array.length - 1)
+    return nil if start_idx > end_idx
+
+    mid = (start_idx + end_idx) / 2
+    root = Node.new(array[mid])
+
+    root.left = build_tree(array, start_idx, mid - 1)
+    root.right = build_tree(array, mid + 1, end_idx)
+
+    root
+  end
+
   # ----------------------------
   # Core Construction
   # ----------------------------
 
   def insert(value)
-    # TODO
+    # Empty tree
+    if @root.nil?
+      @root = Node.new(value)
+      return @root
+    end
+
+    # Else loop. Go Left, Go Right, find an empty spot, Insert. Or, find the value and break.
+    current = @root
+
+    loop do
+      if value < current.data
+        if current.left.nil?
+          current.left = Node.new(value)
+          break
+        else
+          current = current.left
+        end
+      elsif value > current.data
+        if current.right.nil?
+          current.right = Node.new(value)
+          break
+        else
+          current = current.right
+        end
+
+      # Value already exists
+      else
+        break
+      end
+    end
+
+    @root
   end
 
   def delete(value)
-    # TODO
+    return if @root.nil?
+
+    current = @root
+    parent = nil
+
+    # Find the Value
+    while current && current.data != value
+      parent = current
+      current = if value < current.data
+                  current.left
+                else
+                  current.right
+                end
+    end
+
+    return unless current # value not found
+
+    # No Children
+    if current.left.nil? && current.right.nil?
+      if parent.nil?
+        @root = nil
+      elsif parent.left == current
+        parent.left = nil
+      else
+        parent.right = nil
+      end
+
+    # One Child. Attach Child
+    elsif current.left.nil? || current.right.nil?
+      child = current.left || current.right
+      if parent.nil?
+        @root = child
+      elsif parent.left == current
+        parent.left = child
+      else
+        parent.right = child
+      end
+
+      # Two Children. Find Successor before Attaching Child
+    else
+      # Find in-order successor (leftmost node in right subtree)
+      successor_parent = current
+      successor = current.right
+      while successor.left
+        successor_parent = successor
+        successor = successor.left
+      end
+
+      # Replace current data with successor data
+      current.data = successor.data
+
+      # Delete successor node (it has at most one child)
+      if successor_parent.left == successor # Case: successor is the left child of its parent
+        successor_parent.left = successor.right # Replace the successor with its right child (or nil)
+      else # Case: successor is the right child of its parent
+        successor_parent.right = successor.right # Replace the successor with its right child (or nil)
+      end
+    end
+
+    @root
   end
 
   def include?(value)
     current = @root
 
+    # Go Left, Go Right, Return True when found
     while current
-      return true if value == current.data
-
-      current = value < current.data ? current.left : current.right
+      if value < current.data
+        current = current.left
+      elsif value > current.data
+        current = current.right
+      # Found
+      else
+        return true
+      end
     end
 
     false
@@ -48,7 +158,16 @@ class Tree
   def level_order
     return enum_for(:level_order) unless block_given?
 
-    # TODO: (use queue)
+    queue = [@root]
+
+    until queue.empty?
+      current = queue.shift          # Take the first node
+      yield current.data             # Yield its value
+
+      queue.push(current.left) if current.left
+      queue.push(current.right) if current.right
+    end
+
     self
   end
 
@@ -103,19 +222,5 @@ class Tree
     pretty_print(node.right, "#{prefix}#{is_left ? '│   ' : '    '}", is_left: false)
     puts "#{prefix}#{is_left ? '└── ' : '┌── '}#{node.data}"
     pretty_print(node.left, "#{prefix}#{is_left ? '    ' : '│   '}", is_left: true)
-  end
-
-  private
-
-  def build_tree(array, start_idx = 0, end_idx = array.length - 1)
-    return nil if start_idx > end_idx
-
-    mid = (start_idx + end_idx) / 2
-    root = Node.new(array[mid])
-
-    root.left = build_tree(array, start_idx, mid - 1)
-    root.right = build_tree(array, mid + 1, end_idx)
-
-    root
   end
 end
