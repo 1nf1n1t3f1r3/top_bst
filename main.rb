@@ -172,23 +172,36 @@ class Tree
   end
 
   def inorder(node = @root, &block)
-    return enum_for(:inorder, node) unless block_given?
+    return enum_for(:inorder) unless block_given?
 
-    # TODO
+    return self if node.nil?
+
+    inorder(node.left, &block)
+    yield node.data
+    inorder(node.right, &block)
+
     self
   end
 
   def preorder(node = @root, &block)
-    return enum_for(:preorder, node) unless block_given?
+    return enum_for(:preorder) unless block_given?
+    return self if node.nil?
 
-    # TODO
+    yield node.data
+    preorder(node.left, &block)
+    preorder(node.right, &block)
+
     self
   end
 
   def postorder(node = @root, &block)
-    return enum_for(:postorder, node) unless block_given?
+    return enum_for(:postorder) unless block_given?
+    return self if node.nil?
 
-    # TODO
+    postorder(node.left, &block)
+    postorder(node.right, &block)
+    yield node.data
+
     self
   end
 
