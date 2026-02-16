@@ -17,8 +17,6 @@ class Tree
     @root = build_tree(array.uniq.sort)
   end
 
-  private
-
   def build_tree(array, start_idx = 0, end_idx = array.length - 1)
     return nil if start_idx > end_idx
 
@@ -218,30 +216,31 @@ class Tree
     1 + [left_height, right_height].max
   end
 
-def depth(node = @root, value, current_depth = 0)
-  return nil if node.nil?
-  return current_depth if node.data == value
+  def depth(value, node = @root, current_depth = 0)
+    return nil if node.nil?
+    return current_depth if node.data == value
 
-  if value < node.data
-    depth(node.left, value, current_depth + 1)
-  else
-    depth(node.right, value, current_depth + 1)
+    if value < node.data
+      depth(node.left, value, current_depth + 1)
+    else
+      depth(node.right, value, current_depth + 1)
+    end
   end
-end
 
-def balanced?(node = @root)
-  return true if node.nil?
+  def balanced?(node = @root)
+    return true if node.nil?
 
-  left_height = height(node.left)
-  right_height = height(node.right)
+    left_height = height(node.left)
+    right_height = height(node.right)
 
-  return false if (left_height - right_height).abs > 1
+    return false if (left_height - right_height).abs > 1
 
-  balanced?(node.left) && balanced?(node.right)
-end
+    balanced?(node.left) && balanced?(node.right)
+  end
 
   def rebalance
-    # TODO
+    sorted_values = inorder.to_a
+    @root = build_tree(sorted_values)
   end
 
   # ----------------------------
